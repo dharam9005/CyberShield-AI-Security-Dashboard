@@ -1,0 +1,6 @@
+This is a normal document file used for testing the ransomware detection system.
+It contains regular English text with normal entropy levels.
+The quick brown fox jumps over the lazy dog.
+CyberShield is a comprehensive cybersecurity platform.
+This file should be classified as safe with low entropy.
+Normal text files have predictable character distributions.

@@ -1,0 +1,9 @@
+MIME-Version: 1.0
+Content-Type: image/png
+Content-Transfer-Encoding: base64
+
+iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk
+This is a simulated image file header for testing purposes.
+Standard image files have moderate entropy due to encoded data.
+The byte distribution is somewhat uniform but with structure.
+Normal image files are safe and should not trigger ransomware alerts.

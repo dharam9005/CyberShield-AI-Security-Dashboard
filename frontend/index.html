@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="CyberShield - Unified Cybersecurity Dashboard featuring AI Intrusion Detection, Blockchain Data Integrity, Ransomware Detection, and Network Security Simulation">
+    <title>CyberShield — Cybersecurity Dashboard</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <div class="app-layout">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <div class="logo-icon">🛡️</div>
+                <div>
+                    <h1>CyberShield</h1>
+                    <div class="version">v1.0.0</div>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="nav-section-label">Modules</div>
+
+                <div class="nav-item active" data-panel="ids" id="nav-ids">
+                    <span class="nav-icon">🤖</span>
+                    <span>Intrusion Detection</span>
+                    <span class="nav-badge cyan" id="ids-badge">IDS</span>
+                </div>
+
+                <div class="nav-item" data-panel="blockchain" id="nav-blockchain">
+                    <span class="nav-icon">🔗</span>
+                    <span>Blockchain Integrity</span>
+                    <span class="nav-badge green" id="bc-badge">0</span>
+                </div>
+
+                <div class="nav-item" data-panel="ransomware" id="nav-ransomware">
+                    <span class="nav-icon">🦠</span>
+                    <span>Ransomware Detection</span>
+                    <span class="nav-badge yellow" id="rw-badge">0</span>
+                </div>
+
+                <div class="nav-item" data-panel="network" id="nav-network">
+                    <span class="nav-icon">🌐</span>
+                    <span>Network Simulator</span>
+                    <span class="nav-badge cyan" id="net-badge">13</span>
+                </div>
+            </nav>
+
+            <div class="sidebar-status">
+                <div class="status-card">
+                    <div class="status-row">
+                        <span><span class="status-dot online"></span> System</span>
+                        <span style="color: var(--green)">Online</span>
+                    </div>
+                    <div class="status-row">
+                        <span><span class="status-dot online"></span> IDS Model</span>
+                        <span style="color: var(--green)" id="model-status">Ready</span>
+                    </div>
+                    <div class="status-row">
+                        <span><span class="status-dot online"></span> Blockchain</span>
+                        <span style="color: var(--green)">Active</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="header">
+                <div class="header-left">
+                    <h2 id="header-title">AI Intrusion Detection</h2>
+                    <span class="breadcrumb" id="header-breadcrumb">CyberShield / IDS</span>
+                </div>
+                <div class="header-right">
+                    <div class="threat-indicator safe" id="threat-indicator">
+                        <span>●</span>
+                        <span id="threat-text">SECURE</span>
+                    </div>
+                    <div class="header-clock" id="header-clock">--:--:--</div>
+                </div>
+            </header>
+
+            <!-- Content Area -->
+            <div class="content-area">
+
+                <!-- ===== IDS Panel ===== -->
+                <section class="panel active" id="panel-ids">
+                    <!-- Stats Row -->
+                    <div class="grid-4">
+                        <div class="stat-card cyan">
+                            <div class="stat-icon">📊</div>
+                            <div class="stat-value" id="ids-total">0</div>
+                            <div class="stat-label">Total Scanned</div>
+                        </div>
+                        <div class="stat-card green">
+                            <div class="stat-icon">✅</div>
+                            <div class="stat-value" id="ids-normal">0</div>
+                            <div class="stat-label">Normal Traffic</div>
+                        </div>
+                        <div class="stat-card red">
+                            <div class="stat-icon">⚠️</div>
+                            <div class="stat-value" id="ids-threats">0</div>
+                            <div class="stat-label">Threats Detected</div>
+                        </div>
+                        <div class="stat-card yellow">
+                            <div class="stat-icon">🎯</div>
+                            <div class="stat-value" id="ids-accuracy">--</div>
+                            <div class="stat-label">Model Accuracy</div>
+                        </div>
+                    </div>
+
+                    <!-- Controls -->
+                    <div class="grid-full">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>🎮 Controls</h3>
+                                <div class="btn-group">
+                                    <button class="btn btn-primary" id="btn-train-ids" onclick="IDS.trainModel()">🤖 Train Model</button>
+                                    <button class="btn btn-success" id="btn-live-traffic" onclick="IDS.startLiveTraffic()">▶️ Start Live Traffic</button>
+                                    <button class="btn btn-danger" id="btn-stop-traffic" onclick="IDS.stopLiveTraffic()" style="display:none">⏹️ Stop</button>
+                                    <button class="btn" onclick="IDS.resetLog()">🗑️ Reset</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Charts + Log -->
+                    <div class="grid-2">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>📈 Threat Distribution</h3>
+                            </div>
+                            <div class="card-body">
+                                <canvas id="ids-chart" height="250"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>📋 Live Traffic Log</h3>
+                                <span class="badge info" id="ids-log-count">0 entries</span>
+                            </div>
+                            <div class="card-body">
+                                <div class="event-log" id="ids-log">
+                                    <div class="empty-state">
+                                        <div class="empty-icon">📡</div>
+                                        <p>Click "Start Live Traffic" to begin monitoring</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Model Metrics -->
+                    <div class="grid-full">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>🧠 Model Metrics</h3>
+                            </div>
+                            <div class="card-body">
+                                <div class="grid-4" id="ids-metrics">
+                                    <div style="text-align:center">
+                                        <div style="font-size:11px;color:var(--text-muted);margin-bottom:6px">PRECISION</div>
+                                        <div class="progress-bar"><div class="progress-fill cyan" id="metric-precision" style="width:0%"></div></div>
+                                        <div style="font-size:12px;margin-top:4px;font-family:'JetBrains Mono',monospace" id="metric-precision-val">--</div>
+                                    </div>
+                                    <div style="text-align:center">
+                                        <div style="font-size:11px;color:var(--text-muted);margin-bottom:6px">RECALL</div>
+                                        <div class="progress-bar"><div class="progress-fill green" id="metric-recall" style="width:0%"></div></div>
+                                        <div style="font-size:12px;margin-top:4px;font-family:'JetBrains Mono',monospace" id="metric-recall-val">--</div>
+                                    </div>
+                                    <div style="text-align:center">
+                                        <div style="font-size:11px;color:var(--text-muted);margin-bottom:6px">F1-SCORE</div>
+                                        <div class="progress-bar"><div class="progress-fill yellow" id="metric-f1" style="width:0%"></div></div>
+                                        <div style="font-size:12px;margin-top:4px;font-family:'JetBrains Mono',monospace" id="metric-f1-val">--</div>
+                                    </div>
+                                    <div style="text-align:center">
+                                        <div style="font-size:11px;color:var(--text-muted);margin-bottom:6px">ACCURACY</div>
+                                        <div class="progress-bar"><div class="progress-fill cyan" id="metric-accuracy" style="width:0%"></div></div>
+                                        <div style="font-size:12px;margin-top:4px;font-family:'JetBrains Mono',monospace" id="metric-accuracy-val">--</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ===== Blockchain Panel ===== -->
+                <section class="panel" id="panel-blockchain">
+                    <!-- Stats -->
+                    <div class="grid-4">
+                        <div class="stat-card cyan">
+                            <div class="stat-icon">🧱</div>
+                            <div class="stat-value" id="bc-blocks">1</div>
+                            <div class="stat-label">Total Blocks</div>
+                        </div>
+                        <div class="stat-card green">
+                            <div class="stat-icon">📄</div>
+                            <div class="stat-value" id="bc-files">0</div>
+                            <div class="stat-label">Files Tracked</div>
+                        </div>
+                        <div class="stat-card purple">
+                            <div class="stat-icon">🔍</div>
+                            <div class="stat-value" id="bc-checks">0</div>
+                            <div class="stat-label">Integrity Checks</div>
+                        </div>
+                        <div class="stat-card red">
+                            <div class="stat-icon">🚨</div>
+                            <div class="stat-value" id="bc-tampers">0</div>
+                            <div class="stat-label">Tampering Detected</div>
+                        </div>
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="grid-2">
+                        <!-- Add File -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>📤 Add File to Blockchain</h3>
+                            </div>
+                            <div class="card-body">
+                                <div class="input-group">
+                                    <label>Filename</label>
+                                    <input type="text" class="input-field" id="bc-filename" placeholder="document.pdf">
+                                </div>
+                                <div class="input-group">
+                                    <label>File Content (text)</label>
+                                    <textarea class="input-field" id="bc-content" placeholder="Enter file content to hash..."></textarea>
+                                </div>
+                                <button class="btn btn-primary" onclick="BC.addFile()">🔗 Add to Blockchain</button>
+                            </div>
+                        </div>
+
+                        <!-- Verify File -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>✅ Verify File Integrity</h3>
+                            </div>
+                            <div class="card-body">
+                                <div class="input-group">
+                                    <label>Filename to verify</label>
+                                    <input type="text" class="input-field" id="bc-verify-filename" placeholder="document.pdf">
+                                </div>
+                                <div class="input-group">
+                                    <label>Current Content</label>
+                                    <textarea class="input-field" id="bc-verify-content" placeholder="Enter current content to check..."></textarea>
+                                </div>
+                                <div class="btn-group">
+                                    <button class="btn btn-success" onclick="BC.verifyFile()">🔍 Verify Integrity</button>
+                                    <button class="btn btn-danger" onclick="BC.tamperDemo()">💀 Tamper Demo</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Blockchain Validation -->
+                    <div class="grid-full">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>⛓️ Blockchain Validation</h3>
+                                <button class="btn btn-primary btn-sm" onclick="BC.validateChain()">Validate Chain</button>
+                            </div>
+                            <div class="card-body">
+                                <div id="bc-validation-result" style="margin-bottom:16px"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Chain Visualization -->
+                    <div class="grid-full">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>🔗 Blockchain Explorer</h3>
+                                <button class="btn btn-sm" onclick="BC.refreshChain()">🔄 Refresh</button>
+                            </div>
+                            <div class="card-body">
+                                <div class="blockchain-chain" id="bc-chain-visual">
+                                    <div class="empty-state">
+                                        <div class="empty-icon">⛓️</div>
+                                        <p>Blockchain will appear here</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ===== Ransomware Panel ===== -->
+                <section class="panel" id="panel-ransomware">
+                    <!-- Stats -->
+                    <div class="grid-4">
+                        <div class="stat-card cyan">
+                            <div class="stat-icon">🔬</div>
+                            <div class="stat-value" id="rw-total-scans">0</div>
+                            <div class="stat-label">Total Scans</div>
+                        </div>
+                        <div class="stat-card green">
+                            <div class="stat-icon">🟢</div>
+                            <div class="stat-value" id="rw-safe">0</div>
+                            <div class="stat-label">Safe Files</div>
+                        </div>
+                        <div class="stat-card red">
+                            <div class="stat-icon">🔴</div>
+                            <div class="stat-value" id="rw-threats">0</div>
+                            <div class="stat-label">Threats Found</div>
+                        </div>
+                        <div class="stat-card yellow">
+                            <div class="stat-icon">📊</div>
+                            <div class="stat-value" id="rw-rate">0%</div>
+                            <div class="stat-label">Detection Rate</div>
+                        </div>
+                    </div>
+
+                    <!-- Scan Controls -->
+                    <div class="grid-2">
+                        <!-- Manual Scan -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>🔬 Manual File Scan</h3>
+                            </div>
+                            <div class="card-body">
+                                <div class="input-group">
+                                    <label>Filename</label>
+                                    <input type="text" class="input-field" id="rw-filename" placeholder="suspicious_file.encrypted">
+                                </div>
+                                <div class="input-group">
+                                    <label>File Content</label>
+                                    <textarea class="input-field" id="rw-content" placeholder="Paste file content for entropy analysis..."></textarea>
+                                </div>
+                                <div class="btn-group">
+                                    <button class="btn btn-primary" onclick="RW.scanFile()">🔍 Scan File</button>
+                                    <button class="btn btn-success" onclick="RW.scanSamples()">📁 Scan Sample Files</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Entropy Chart -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>📊 Entropy Analysis</h3>
+                            </div>
+                            <div class="card-body">
+                                <canvas id="rw-entropy-chart" height="280"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Demo Attack -->
+                    <div class="grid-full">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>💀 Ransomware Attack Simulation</h3>
+                                <button class="btn btn-danger" onclick="RW.runDemo()">🚀 Launch Demo Attack</button>
+                            </div>
+                            <div class="card-body">
+                                <div id="rw-demo-timeline" class="attack-timeline">
+                                    <div class="empty-state">
+                                        <div class="empty-icon">🦠</div>
+                                        <p>Click "Launch Demo Attack" to see how ransomware works</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Scan Results -->
+                    <div class="grid-full">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>📋 Scan Results</h3>
+                            </div>
+                            <div class="card-body" id="rw-results">
+                                <div class="empty-state">
+                                    <div class="empty-icon">📄</div>
+                                    <p>No scans yet. Upload a file or scan sample files.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ===== Network Panel ===== -->
+                <section class="panel" id="panel-network">
+                    <!-- Stats -->
+                    <div class="grid-4">
+                        <div class="stat-card cyan">
+                            <div class="stat-icon">🖥️</div>
+                            <div class="stat-value" id="net-nodes">13</div>
+                            <div class="stat-label">Network Nodes</div>
+                        </div>
+                        <div class="stat-card green">
+                            <div class="stat-icon">🔌</div>
+                            <div class="stat-value" id="net-connections">12</div>
+                            <div class="stat-label">Connections</div>
+                        </div>
+                        <div class="stat-card purple">
+                            <div class="stat-icon">🛡️</div>
+                            <div class="stat-value" id="net-rules">6</div>
+                            <div class="stat-label">Firewall Rules</div>
+                        </div>
+                        <div class="stat-card red">
+                            <div class="stat-icon">⚔️</div>
+                            <div class="stat-value" id="net-attacks">0</div>
+                            <div class="stat-label">Attacks Launched</div>
+                        </div>
+                    </div>
+
+                    <!-- Network Canvas + Attack Controls -->
+                    <div class="grid-2">
+                        <!-- Network Canvas -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>🗺️ Network Topology</h3>
+                                <button class="btn btn-sm" onclick="NET.resetNetwork()">🔄 Reset</button>
+                            </div>
+                            <div class="card-body" style="padding:0">
+                                <div class="network-canvas-container">
+                                    <canvas id="networkCanvas" width="500" height="550"></canvas>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Attack Controls -->
+                        <div>
+                            <div class="card" style="margin-bottom:20px">
+                                <div class="card-header">
+                                    <h3>⚔️ Launch Attack</h3>
+                                </div>
+                                <div class="card-body">
+                                    <div class="input-group">
+                                        <label>Attack Type</label>
+                                        <select class="input-field" id="net-attack-type">
+                                            <option value="ddos">🌊 DDoS Attack</option>
+                                            <option value="port_scan">🔍 Port Scanning</option>
+                                            <option value="mitm">👤 Man-in-the-Middle</option>
+                                            <option value="brute_force">🔨 Brute Force</option>
+                                            <option value="sql_injection">💉 SQL Injection</option>
+                                        </select>
+                                    </div>
+                                    <div class="input-group">
+                                        <label>Target Node</label>
+                                        <select class="input-field" id="net-target">
+                                            <option value="">Random Target</option>
+                                            <option value="web_server">Web Server</option>
+                                            <option value="mail_server">Mail Server</option>
+                                            <option value="db_server">Database Server</option>
+                                            <option value="app_server">App Server</option>
+                                            <option value="file_server">File Server</option>
+                                        </select>
+                                    </div>
+                                    <button class="btn btn-danger" onclick="NET.launchAttack()" style="width:100%">⚔️ Launch Attack</button>
+                                </div>
+                            </div>
+
+                            <!-- Firewall -->
+                            <div class="card">
+                                <div class="card-header">
+                                    <h3>🛡️ Firewall Rules</h3>
+                                    <button class="btn btn-sm btn-primary" onclick="NET.showAddRule()">+ Add Rule</button>
+                                </div>
+                                <div class="card-body">
+                                    <div id="net-firewall-rules"></div>
+                                    <!-- Add Rule Form (hidden by default) -->
+                                    <div id="net-add-rule-form" style="display:none;margin-top:14px;padding-top:14px;border-top:1px solid var(--border-color)">
+                                        <div class="grid-2" style="margin-bottom:10px">
+                                            <div class="input-group" style="margin-bottom:0">
+                                                <label>Action</label>
+                                                <select class="input-field" id="rule-action">
+                                                    <option value="DENY">DENY</option>
+                                                    <option value="ALLOW">ALLOW</option>
+                                                </select>
+                                            </div>
+                                            <div class="input-group" style="margin-bottom:0">
+                                                <label>Port</label>
+                                                <input type="number" class="input-field" id="rule-port" placeholder="80">
+                                            </div>
+                                        </div>
+                                        <div class="input-group">
+                                            <label>Description</label>
+                                            <input type="text" class="input-field" id="rule-desc" placeholder="Block SSH">
+                                        </div>
+                                        <button class="btn btn-success btn-sm" onclick="NET.addFirewallRule()">Save Rule</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Attack Log -->
+                    <div class="grid-full">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>📋 Attack Event Log</h3>
+                                <span class="badge info" id="net-log-count">0 events</span>
+                            </div>
+                            <div class="card-body">
+                                <div class="event-log" id="net-event-log">
+                                    <div class="empty-state">
+                                        <div class="empty-icon">📡</div>
+                                        <p>Launch an attack to see events here</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/app.js"></script>
+    <script src="js/intrusion.js"></script>
+    <script src="js/blockchain.js"></script>
+    <script src="js/ransomware.js"></script>
+    <script src="js/network.js"></script>
+    <script>
+        // Initialize app on load
+        document.addEventListener('DOMContentLoaded', () => {
+            App.init();
+        });
+    </script>
+</body>
+</html>
